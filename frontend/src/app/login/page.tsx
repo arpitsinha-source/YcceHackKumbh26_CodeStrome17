@@ -291,3 +291,28 @@ describe('YCCE Smart Campus ERP — Full-Stack & Engine Integration Suite', () =
     });
   });
 });
+describe('6. Student Development, Campus Services & Deterministic Verifier', () => {
+    it('allows student to submit skill and grievance, and runs 8-point verifier with 100% pass', async () => {
+      const skillRes = await request(app)
+        .post('/api/student/skills')
+        .set('Authorization', `Bearer ${studentToken}`)
+        .send({ name: 'Docker & Kubernetes', category: 'CLOUD', proficiency: 82 });
+      assert.equal(skillRes.status, 201);
+
+      const grvRes = await request(app)
+        .post('/api/student/grievances')
+        .set('Authorization', `Bearer ${studentToken}`)
+        .send({
+          category: 'ACADEMIC',
+          subject: 'Syllabus reference copy request',
+          description: 'Requesting updated lab manual PDF for CS2304L.',
+          priority: 'LOW',
+        });
+      assert.equal(grvRes.status, 201);
+
+      const report = await runDeterministicVerifier();
+      assert.equal(report.overallPassed, true);
+      assert.equal(report.passedChecks, 8);
+    });
+  });
+});
